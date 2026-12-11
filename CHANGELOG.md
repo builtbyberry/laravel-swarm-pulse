@@ -10,7 +10,7 @@ Compatibility with Laravel Swarm v0.29.0.
 
 ### Changed
 
-- Verify the actual recorders, aggregates, cards and installer on PHP 8.4/8.5 against the v0.29 core candidate (`22d76f3`) with native AI minimum/current dependencies, adding two `native1-029` lanes (four jobs). Preserve earlier compatibility lanes and reject stale or mismatched candidate provenance, including a discriminating control that rejects a v0.28 core on the v0.29 lane. Core v0.29 requires Laravel 13.44.1 or later; the evidence guard requires exactly 13.44.1 on the 0.29 minimum lane and at least 13.44.1 on the current lane. No runtime, schema or configuration change.
+- Verify the actual recorders, aggregates, cards and installer on PHP 8.4/8.5 against the v0.29 core candidate (`4bb1dc3`) with native AI minimum/current dependencies, adding two `native1-029` lanes (four jobs). Preserve earlier compatibility lanes and reject stale or mismatched candidate provenance, including a discriminating control that rejects a v0.28 core on the v0.29 lane. Core v0.29 requires Laravel 13.46.0 or later; the evidence guard requires exactly 13.46.0 on the 0.29 minimum lane and at least 13.46.0 on the current lane. No runtime, schema or configuration change.
 
 ## v0.2.0 - 2026-10-06
 
