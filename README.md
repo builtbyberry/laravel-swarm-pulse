@@ -90,7 +90,7 @@ adds native Laravel AI feature access through Swarm workflows; Pulse's aggregate
 observability is unaffected and requires no integration-code change.
 
 The v0.3.0 compatibility work extends this to the v0.29 core candidate
-`d191246eef3793854ec0612190877b4cd1fdab27` (release/v0.29.0), again with official
+`22d76f33e70f84c5fbf6b43da967358b02bb62a8` (release/v0.29.0), again with official
 AI 1.x minimum and current stable dependencies on PHP 8.4 and 8.5, running the same
 recorders, aggregate, rendered-card and installer tests. The two native 0.29 lanes
 add four jobs, for twenty overall, and the earlier sixteen are unchanged. Core v0.29
