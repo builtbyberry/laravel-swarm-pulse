@@ -38,7 +38,7 @@ foreach (LANES as $lane) {
     $set = packages([
         package(CORE, $adoption ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : ($native ? '0.27.0' : '0.26.0'))) : 'v0.25.0', $adoption ? $candidateRef : PUBLISHED_REF),
         package('laravel/ai', $adoption ? ($native ? 'v1.0.0' : 'v0.11.2') : 'v0.10.0', $adoption ? ($native ? NATIVE_AI_MINIMUM_REF : AI_MINIMUM_REF) : str_repeat('a', 40)),
-        package('laravel/framework', $core029 ? 'v13.44.1' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('livewire/livewire', $minimum ? 'v3.0.0' : 'v4.1.0', str_repeat('c', 40)),
     ]);
     if ($native) {
@@ -47,7 +47,7 @@ foreach (LANES as $lane) {
     verify($set, $set, $lane);
     if ($core029 && ! $minimum) {
         $newer = $set;
-        $newer['laravel/framework'] = package('laravel/framework', 'v13.46.0', str_repeat('b', 40));
+        $newer['laravel/framework'] = package('laravel/framework', 'v13.46.1', str_repeat('b', 40));
         verify($newer, $newer, $lane);
     }
     $prepared = prepare($root, $lane, $candidate);
@@ -131,12 +131,12 @@ foreach (LANES as $lane) {
             $bad[CORE] = array_replace($set[CORE], package(CORE, '0.28.0', NATIVE_CANDIDATE_028_REF));
             rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
             $bad = $set;
-            $bad['laravel/framework'] = package('laravel/framework', 'v13.44.0', str_repeat('b', 40));
+            $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
             rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.29 minimum');
             $controls += 2;
             if ($minimum) {
                 $bad = $set;
-                $bad['laravel/framework'] = package('laravel/framework', 'v13.46.0', str_repeat('b', 40));
+                $bad['laravel/framework'] = package('laravel/framework', 'v13.46.1', str_repeat('b', 40));
                 rejects(fn () => verify($bad, $bad, $lane), 'minimum lane above the exact Laravel minimum');
                 $controls++;
             }
