@@ -31,21 +31,26 @@ foreach (LANES as $lane) {
     $native = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
+    $core030 = str_starts_with($lane, 'published-0.30-');
     $adoption = $native || str_starts_with($lane, 'adoption-');
     $candidate = ['name' => CORE, 'require' => ['laravel/ai' => $native ? '^1.0' : '^0.11.2']];
     $candidateRef = $core029 ? NATIVE_CANDIDATE_029_REF : ($core028 ? NATIVE_CANDIDATE_028_REF : ($native ? NATIVE_CANDIDATE_REF : CANDIDATE_REF));
-    $minimum = in_array($lane, ['lowest', 'adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum'], true);
+    $minimum = in_array($lane, ['lowest', 'adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum', 'published-0.30-minimum'], true);
     $set = packages([
         package(CORE, $adoption ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : ($native ? '0.27.0' : '0.26.0'))) : 'v0.25.0', $adoption ? $candidateRef : PUBLISHED_REF),
         package('laravel/ai', $adoption ? ($native ? 'v1.0.0' : 'v0.11.2') : 'v0.10.0', $adoption ? ($native ? NATIVE_AI_MINIMUM_REF : AI_MINIMUM_REF) : str_repeat('a', 40)),
-        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 || $core030 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('livewire/livewire', $minimum ? 'v3.0.0' : 'v4.1.0', str_repeat('c', 40)),
     ]);
     if ($native) {
         $set[CORE]['require']['laravel/ai'] = '^1.0';
     }
+    if ($core030) {
+        $set[CORE] = array_replace($set[CORE], package(CORE, 'v0.30.0', PUBLISHED_030_REF), ['require' => ['laravel/ai' => '^1.3.0']]);
+        $set['laravel/ai'] = package('laravel/ai', 'v1.3.0', PUBLISHED_030_AI_MINIMUM_REF);
+    }
     verify($set, $set, $lane);
-    if ($core029 && ! $minimum) {
+    if (($core029 || $core030) && ! $minimum) {
         $newer = $set;
         $newer['laravel/framework'] = package('laravel/framework', 'v13.46.1', str_repeat('b', 40));
         verify($newer, $newer, $lane);
@@ -66,7 +71,7 @@ foreach (LANES as $lane) {
             $controls += 2;
         }
         foreach (['dev-main', 'v99.0.0'] as $version) {
-            if ($name === 'laravel/ai' && ! $adoption && $version === 'v99.0.0') {
+            if ($name === 'laravel/ai' && ! $adoption && ! $core030 && $version === 'v99.0.0') {
                 continue; // Legacy lanes retain their own transitive AI constraints.
             }
             $bad = $set;
@@ -93,14 +98,31 @@ foreach (LANES as $lane) {
         rejects(fn () => verify($bad, $bad, $lane), 'wrong source type');
         $controls += 5;
     }
+    if ($core030) {
+        check($prepared['require'][CORE] === '0.30.0' && ! isset($prepared['repositories']), 'Core 0.30 lanes must install the published package.');
+        check($prepared['require-dev']['laravel/ai'] === ($lane === 'published-0.30-minimum' ? '1.3.0' : '^1.3.0'), 'Wrong core 0.30 AI lane pin.');
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.29.0', NATIVE_CANDIDATE_029_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'previous core generation');
+        $bad = $set;
+        $bad['laravel/ai']['version'] = 'v1.2.3';
+        rejects(fn () => verify($bad, $bad, $lane), 'AI below the core 0.30 minimum');
+        $bad = $set;
+        $bad[CORE]['require']['laravel/ai'] = '^1.0';
+        rejects(fn () => verify($bad, $bad, $lane), 'stale core AI contract');
+        $bad = $set;
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
+        rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.30 minimum');
+        $controls += 4;
+    }
     $differentInstalled = $set;
-    $differentInstalled['laravel/framework'] = $core029
+    $differentInstalled['laravel/framework'] = $core029 || $core030
         ? package('laravel/framework', $set['laravel/framework']['version'], str_repeat('e', 40))
         : package('laravel/framework', 'v13.17.0', str_repeat('e', 40));
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai'] as $name) {
-        if (($name === CORE && $lane === 'lowest') || ($name === 'laravel/ai' && ! in_array($lane, ['adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum'], true))) {
+        if (($name === CORE && $lane === 'lowest') || ($name === 'laravel/ai' && ! in_array($lane, ['adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum', 'published-0.30-minimum'], true))) {
             continue;
         }
         $bad = $set;
@@ -149,4 +171,4 @@ $badRoot = $root;
 $badRoot['require'][CORE] = '^0.26';
 rejects(fn () => prepare($badRoot, 'adoption-current', $candidate), 'dropped older ranges');
 rejects(fn () => verify([], [], 'unknown'), 'unknown lane');
-echo 'Ten positive lanes and '.($controls + 4)." negative dependency controls passed.\n";
+echo count(LANES).' positive lanes and '.($controls + 4)." negative dependency controls passed.\n";
