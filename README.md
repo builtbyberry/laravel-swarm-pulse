@@ -15,7 +15,7 @@ in core for the migration steps.
 ## Requirements
 
 - PHP 8.4+
-- `builtbyberry/laravel-swarm` ^0.22 through ^0.29
+- `builtbyberry/laravel-swarm` ^0.22 through ^0.30 (core 0.30 requires `laravel/ai` ^1.3.0 and Laravel 13.46.0 or later)
 - Livewire ^3.0 or ^4.1
 
 ## Installation
@@ -103,3 +103,7 @@ and audit outbox. This additive dependency update introduces no token billing,
 new schema or configuration setting. The frozen candidate jobs are historical
 prepublication evidence; the production manifest keeps ordinary constraints,
 and fresh Packagist-only installation remains a separate shipping gate.
+
+The v0.4.0 compatibility work adds two lanes that install the published core v0.30.0 from
+Packagist, with the lowest dependencies it accepts (`laravel/ai` 1.3.0, Laravel 13.46.0,
+Livewire 3) and with the current ones.
