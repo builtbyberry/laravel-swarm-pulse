@@ -69,7 +69,15 @@ MIT.
 
 ## Compatibility checks
 
-CI retains a published Laravel Swarm v0.25.0 baseline and lowest-dependency coverage on PHP 8.4 and 8.5, including Livewire 3 and 4. The v0.26 adoption lanes exercise the recorders, dashboard cards, audit outbox, memory metrics, and installer against the pinned core candidate `e25842cab4291837dcce2ff6f4815e58feab9079`, with official Laravel AI v0.11.2 and current stable 0.11.x dependencies.
+CI runs eleven dependency lanes on PHP 8.4 and 8.5, including Livewire 3 and 4. The `lowest` lane installs the unmodified package with the oldest dependencies Composer accepts, which is currently core v0.26.
+
+By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
+1.2.3, because of security advisories. The minimum lanes therefore
+use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.22 to 0.25 is still
+allowed by `composer.json` but is no longer tested, because every AI release those versions
+accept is blocked.
+
+The v0.26 adoption lanes exercise the recorders, dashboard cards, audit outbox, memory metrics, and installer against the pinned core candidate `e25842cab4291837dcce2ff6f4815e58feab9079`, with official Laravel AI v0.11.3 and current stable 0.11.x dependencies.
 
 These adoption lanes use temporary Composer package metadata for the candidate; they are not proof that v0.26 is published or installable from released packages. The committed package manifest retains ordinary version constraints. Published ecosystem installability and the core post-main moving-dev gate remain separate follow-up checks.
 
