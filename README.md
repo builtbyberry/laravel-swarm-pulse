@@ -71,7 +71,8 @@ MIT.
 
 CI runs eleven dependency lanes on PHP 8.4 and 8.5, including Livewire 3 and 4. The `lowest` lane installs the unmodified package with the oldest dependencies Composer accepts, which is currently core v0.26.
 
-Composer no longer installs `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, by default because of security advisories. The minimum lanes therefore
+By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
+1.2.3, because of security advisories. The minimum lanes therefore
 use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.22 to 0.25 is still
 allowed by `composer.json` but is no longer tested, because every AI release those versions
 accept is blocked.
